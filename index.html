@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Content Security Policy: blokir pengiriman data ke server asing & script dari domain tak dikenal -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="referrer" content="no-referrer" />
   <title>Nota Pembayaran - Kost Putri PTCC</title>
   
   <!-- Tailwind CSS -->
@@ -17,7 +20,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   
   <!-- html2canvas for PNG Export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <script>
     tailwind.config = {
@@ -236,8 +239,8 @@
 
           <div class="flex items-center justify-between pt-0.5">
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" id="rememberLoginCheckbox" checked class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500" />
-              <span class="text-xs font-semibold text-slate-600">Ingat sesi login di perangkat ini</span>
+              <input type="checkbox" id="rememberLoginCheckbox" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500" />
+              <span class="text-xs font-semibold text-slate-600">Ingat sesi login 7 hari (hanya di perangkat pribadi)</span>
             </label>
           </div>
 
@@ -247,18 +250,35 @@
           </button>
         </form>
 
-        <!-- Restricted Access Notice & Authorized Backup Restore -->
+        <!-- Form Buat Akun Admin (perangkat baru / wajib ganti password bawaan lama) -->
+        <form id="adminSetupForm" class="hidden space-y-4 mt-5">
+          <div id="setupInfoBox" class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold">
+            Belum ada akun admin di perangkat ini. Buat username &amp; password terlebih dahulu.
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Username Admin</label>
+            <input type="text" id="setupUsernameInput" autocomplete="username" required minlength="3" maxlength="40" placeholder="Minimal 3 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-sm font-semibold text-ptcc-navy" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Password Baru</label>
+            <input type="password" id="setupPasswordInput" autocomplete="new-password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-sm font-mono font-bold text-ptcc-navy" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ulangi Password</label>
+            <input type="password" id="setupConfirmInput" autocomplete="new-password" required minlength="8" placeholder="Ketik ulang password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-sm font-mono font-bold text-ptcc-navy" />
+          </div>
+          <button type="submit" id="setupSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-ptcc-navy to-blue-900 text-yellow-300 font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Simpan Akun &amp; Masuk</span>
+          </button>
+        </form>
+
+        <!-- Restricted Access Notice -->
         <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5 text-center">
           <p class="text-[11px] text-slate-500 font-medium">
             <i class="fa-solid fa-shield-halved text-ptcc-navy mr-1"></i>Akses khusus pengelola resmi <strong class="text-ptcc-navy">Kost Putri PTCC</strong>
           </p>
-          <div class="flex items-center justify-center text-xs">
-            <label class="cursor-pointer font-bold text-ptcc-navy hover:text-orange-600 transition inline-flex items-center gap-1">
-              <i class="fa-solid fa-file-import"></i>
-              <span>Pulihkan Data dari File Backup (.json)</span>
-              <input type="file" id="loginRestoreBackupInput" accept=".json,application/json" class="hidden" />
-            </label>
-          </div>
+          <p class="text-[10px] text-slate-400">Restore backup tersedia di menu Pengaturan setelah login.</p>
         </div>
       </div>
     </div>
@@ -1035,7 +1055,7 @@
               </div>
               <div>
                 <h3 class="text-base font-extrabold text-ptcc-navy">Keamanan & Akun Login Admin</h3>
-                <p class="text-xs text-slate-500">Ubah username & password pengelola (terenkripsi SHA-256)</p>
+                <p class="text-xs text-slate-500">Ubah username & password pengelola (PBKDF2-SHA256 + salt)</p>
               </div>
             </div>
 
@@ -1046,16 +1066,16 @@
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Password Lama (Verifikasi) <span class="text-red-500">*</span></label>
-                <input type="password" id="setOldPassword" required placeholder="Masukkan password saat ini" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-mono" />
+                <input type="password" id="setOldPassword" required autocomplete="current-password" placeholder="Masukkan password saat ini" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-mono" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Password Baru</label>
-                  <input type="password" id="setNewPassword" required minlength="4" placeholder="Min. 4 karakter" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-mono" />
+                  <input type="password" id="setNewPassword" required minlength="8" autocomplete="new-password" placeholder="Min. 8 karakter" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-mono" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ulangi Password Baru</label>
-                  <input type="password" id="setConfirmNewPassword" required minlength="4" placeholder="Ketik ulang" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-mono" />
+                  <input type="password" id="setConfirmNewPassword" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-mono" />
                 </div>
               </div>
               <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-ptcc-navy hover:bg-blue-900 text-yellow-300 font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
@@ -1086,7 +1106,7 @@
               <i class="fa-solid fa-database text-orange-600 text-lg"></i>
               <div>
                 <h3 class="text-base font-extrabold text-ptcc-navy">Backup & Restore Data (.JSON)</h3>
-                <p class="text-xs text-slate-500">Cadangkan atau pindahkan riwayat nota antar HP & laptop</p>
+                <p class="text-xs text-slate-500">Cadangkan atau pindahkan riwayat nota antar HP & laptop. File backup berisi data pribadi penghuni: simpan sendiri, <strong>jangan upload ke GitHub</strong>.</p>
               </div>
             </div>
 
@@ -1119,7 +1139,7 @@
               <div class="flex-1">
                 <h3 class="text-base font-extrabold">Siap Upload ke GitHub Pages</h3>
                 <p class="text-xs text-orange-50 mt-1 leading-relaxed">
-                  Unduh seluruh kode aplikasi ini menjadi satu file <strong>index.html</strong> mandiri lengkap dengan kunci login admin Anda. Tinggal upload ke repository GitHub!
+                  Unduh kode aplikasi (tanpa data penghuni) menjadi satu file <strong>index.html</strong> berisi kunci login admin Anda dalam bentuk hash PBKDF2 ber-salt (password asli tidak ikut tersimpan). Tinggal upload ke repository GitHub!
                 </p>
                 <button type="button" id="downloadHtmlAppBtn" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-ptcc-navy hover:bg-blue-950 text-yellow-300 font-extrabold text-sm shadow transition flex items-center justify-center gap-2">
                   <i class="fa-solid fa-file-code"></i>
@@ -1148,36 +1168,153 @@
   <script>
     (function () {
       // ==================== 1. STORAGE KEYS, AUTH DEFAULTS & SVG ASSETS ====================
+      // Snapshot HTML asli (sebelum data penghuni dirender) untuk fitur "Simpan File Aplikasi"
+      const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
       const STORAGE_KEYS = {
         RECEIPTS: 'ptcc_receipts_v1',
         SETTINGS: 'ptcc_settings_v1',
         SIGNATURE: 'ptcc_signature_v1',
         AUTH_CONFIG: 'ptcc_admin_auth_v1',
-        SESSION_TOKEN: 'ptcc_admin_session_v1'
+        SESSION_TOKEN: 'ptcc_admin_session_v1',
+        LOGIN_LOCK: 'ptcc_login_lock_v1'
       };
 
-      // Embedded initial credentials (updated dynamically when downloading index.html)
-      const EMBEDDED_DEFAULT_AUTH = {
-        username: 'admin',
-        // SHA-256 hash of "ptcc2026"
-        passwordHash: 'e6a1d198a3f971b68670bd05f9347f5d2fb5d0d3e490934966942a4f501e3353',
-        isCustom: false
-      };
+      // Kunci login yang di-embed lewat tombol "Simpan File Aplikasi (index.html)".
+      // null = belum ada; perangkat baru akan diminta membuat akun admin sendiri.
+      // Isinya hanya hash PBKDF2 ber-salt, BUKAN password asli.
+      const EMBEDDED_DEFAULT_AUTH = null; // @@EMBEDDED_AUTH@@
 
-      let adminAuthConfig = { ...EMBEDDED_DEFAULT_AUTH };
-      let failedLoginAttempts = 0;
-      let lockoutUntilTimestamp = 0;
+      // Hash password bawaan versi lama. Hanya dipakai untuk migrasi perangkat lama
+      // yang belum pernah mengganti password; setelah login wajib membuat password baru.
+      const LEGACY_DEFAULT_HASH = '9fb76380e46522a18a05c06f977ae23fb7cd97c2aef051ce258d17c687c17eef';
+      // Nilai placeholder lama yang pernah tersimpan di versi sebelumnya (bukan hash password apa pun)
+      const LEGACY_PLACEHOLDER_HASH = 'e6a1d198a3f971b68670bd05f9347f5d2fb5d0d3e490934966942a4f501e3353';
+
+      const PBKDF2_ITERATIONS = 150000;
+      const MIN_PASSWORD_LENGTH = 8;
+      const SESSION_REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
+      const INACTIVITY_LOCK_MS = 30 * 60 * 1000;
+      const VALID_STATUSES = ['LUNAS', 'DP / SEBAGIAN', 'BELUM LUNAS'];
+
+      let adminAuthConfig = null;
+      let setupMode = 'setup';           // 'setup' | 'legacy'
+      let legacyLoginVerified = false;
+      let inactivityTimer = null;
       let lockoutTimerInterval = null;
 
-      async function sha256Hex(plainText) {
-        if (window.crypto && window.crypto.subtle) {
-          const encoder = new TextEncoder();
-          const data = encoder.encode(plainText);
-          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-          const hashArray = Array.from(new Uint8Array(hashBuffer));
-          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      // ---------- Escape HTML (anti-XSS) ----------
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function isSafeImageDataUrl(value) {
+        return typeof value === 'string' &&
+          /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/.test(value);
+      }
+
+      // ---------- SHA-256 & PBKDF2 (Web Crypto, dengan fallback JavaScript murni) ----------
+      function bytesToHex(bytes) {
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return out;
+      }
+
+      function randomSaltHex() {
+        const b = new Uint8Array(16);
+        crypto.getRandomValues(b);
+        return bytesToHex(b);
+      }
+
+      const SHA256_K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+
+      function sha256Bytes(bytes) {
+        const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+        const len = bytes.length;
+        const padLen = ((len + 9 + 63) >> 6) << 6;
+        const m = new Uint8Array(padLen);
+        m.set(bytes); m[len] = 0x80;
+        const dv = new DataView(m.buffer);
+        dv.setUint32(padLen - 8, Math.floor(len / 0x20000000));
+        dv.setUint32(padLen - 4, (len << 3) >>> 0);
+        const W = new Uint32Array(64);
+        for (let off = 0; off < padLen; off += 64) {
+          for (let t = 0; t < 16; t++) W[t] = dv.getUint32(off + t * 4);
+          for (let t = 16; t < 64; t++) {
+            const a = W[t - 15], b = W[t - 2];
+            const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+            const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+            W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+          }
+          let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          for (let t = 0; t < 64; t++) {
+            const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+            const t1 = (h + S1 + ((e & f) ^ (~e & g)) + SHA256_K[t] + W[t]) | 0;
+            const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+            const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+          }
+          H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
         }
-        // Fallback deterministic hash for non-HTTPS file:// contexts
+        const out = new Uint8Array(32);
+        const odv = new DataView(out.buffer);
+        for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);
+        return out;
+      }
+
+      function pbkdf2PureJs(pwBytes, salt, iterations) {
+        let key = pwBytes.length > 64 ? sha256Bytes(pwBytes) : pwBytes;
+        const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+        for (let i = 0; i < 64; i++) { const k = key[i] || 0; ipad[i] = k ^ 0x36; opad[i] = k ^ 0x5c; }
+        const hmac = (msg) => {
+          const inner = new Uint8Array(64 + msg.length); inner.set(ipad); inner.set(msg, 64);
+          const outer = new Uint8Array(96); outer.set(opad); outer.set(sha256Bytes(inner), 64);
+          return sha256Bytes(outer);
+        };
+        const block1 = new Uint8Array(salt.length + 4); block1.set(salt); block1[salt.length + 3] = 1;
+        let u = hmac(block1);
+        const result = new Uint8Array(u);
+        for (let i = 1; i < iterations; i++) {
+          u = hmac(u);
+          for (let j = 0; j < 32; j++) result[j] ^= u[j];
+        }
+        return bytesToHex(result);
+      }
+
+      async function pbkdf2Hex(password, saltHex, iterations) {
+        const pwBytes = new TextEncoder().encode(String(password));
+        const salt = hexToBytes(saltHex);
+        if (window.crypto && window.crypto.subtle) {
+          const key = await crypto.subtle.importKey('raw', pwBytes, 'PBKDF2', false, ['deriveBits']);
+          const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+          return bytesToHex(new Uint8Array(bits));
+        }
+        return pbkdf2PureJs(pwBytes, salt, iterations);
+      }
+
+      async function sha256Hex(plainText) {
+        const data = new TextEncoder().encode(plainText);
+        if (window.crypto && window.crypto.subtle) {
+          return bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', data)));
+        }
+        return bytesToHex(sha256Bytes(data));
+      }
+
+      // Hash "fb_" versi lama (dipakai versi lama saat dibuka lewat HTTP). Hanya untuk migrasi.
+      function legacyFallbackHash(plainText) {
         let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
         for (let i = 0; i < plainText.length; i++) {
           const ch = plainText.charCodeAt(i);
@@ -1188,6 +1325,81 @@
         h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
         return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
       }
+
+      function isValidV2Config(c) {
+        return !!(c && c.v === 2 && typeof c.username === 'string' && c.username &&
+          /^[0-9a-f]{32}$/.test(c.salt || '') && /^[0-9a-f]{64}$/.test(c.hash || '') &&
+          Number.isInteger(c.iter) && c.iter >= 10000);
+      }
+
+      function isValidLegacyConfig(c) {
+        return !!(c && typeof c.username === 'string' && c.username && typeof c.passwordHash === 'string' && c.passwordHash);
+      }
+
+      async function createAuthConfig(username, password) {
+        const salt = randomSaltHex();
+        const hash = await pbkdf2Hex(password, salt, PBKDF2_ITERATIONS);
+        return { v: 2, username: username, salt: salt, iter: PBKDF2_ITERATIONS, hash: hash };
+      }
+
+      async function verifyCredentials(config, username, password) {
+        if (!config) return false;
+        if (String(username).trim().toLowerCase() !== String(config.username).toLowerCase()) return false;
+        if (isValidV2Config(config)) {
+          return (await pbkdf2Hex(password, config.salt, config.iter)) === config.hash;
+        }
+        if (isValidLegacyConfig(config)) {
+          if (config.passwordHash.startsWith('fb_')) return legacyFallbackHash(password) === config.passwordHash;
+          return (await sha256Hex(password)) === config.passwordHash;
+        }
+        return false;
+      }
+
+      function hasExistingAppData() {
+        try {
+          const r = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECEIPTS) || '[]');
+          if (Array.isArray(r) && r.length > 0) return true;
+        } catch (e) {}
+        return !!(localStorage.getItem(STORAGE_KEYS.SETTINGS) || localStorage.getItem(STORAGE_KEYS.SIGNATURE));
+      }
+
+      function generateSessionToken() {
+        const b = new Uint8Array(24);
+        crypto.getRandomValues(b);
+        return bytesToHex(b);
+      }
+
+      function createSession(remember) {
+        const payload = JSON.stringify({
+          token: generateSessionToken(),
+          user: adminAuthConfig.username,
+          exp: remember ? Date.now() + SESSION_REMEMBER_MS : 0
+        });
+        if (remember) {
+          localStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, payload);
+          sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+        } else {
+          sessionStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, payload);
+          localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+        }
+      }
+
+      function clearSession() {
+        localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+        sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+      }
+
+      function resetInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        if (!document.getElementById('protectedAppContainer').classList.contains('hidden')) {
+          inactivityTimer = setTimeout(() => {
+            lockMainApp(false);
+            showToast('Sesi dikunci otomatis karena 30 menit tidak ada aktivitas.', 'info');
+          }, INACTIVITY_LOCK_MS);
+        }
+      }
+      ['click', 'keydown', 'touchstart', 'mousemove'].forEach(evt =>
+        document.addEventListener(evt, resetInactivityTimer, { passive: true }));
 
       const OFFICIAL_LOGO_SVG_HEADER = `
         <svg class="h-11 w-auto" viewBox="0 0 360 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Kost Putri PTCC">
@@ -1259,16 +1471,29 @@
 
       // ==================== 3. LOCALSTORAGE LOAD & SAVE ====================
       function loadAuthConfig() {
+        adminAuthConfig = null;
         try {
           const rawAuth = localStorage.getItem(STORAGE_KEYS.AUTH_CONFIG);
           if (rawAuth) {
             const parsed = JSON.parse(rawAuth);
-            if (parsed && parsed.username && parsed.passwordHash) {
+            if (isValidV2Config(parsed)) {
               adminAuthConfig = parsed;
+            } else if (isValidLegacyConfig(parsed)) {
+              adminAuthConfig = parsed;
+              if (parsed.passwordHash === LEGACY_DEFAULT_HASH || parsed.passwordHash === LEGACY_PLACEHOLDER_HASH || parsed.isCustom === false) {
+                adminAuthConfig = { username: parsed.username, passwordHash: LEGACY_DEFAULT_HASH, legacyDefault: true };
+              }
             }
           }
         } catch (e) {
           console.error('Gagal membaca konfigurasi login:', e);
+        }
+        if (!adminAuthConfig && isValidV2Config(EMBEDDED_DEFAULT_AUTH)) {
+          adminAuthConfig = { ...EMBEDDED_DEFAULT_AUTH };
+        }
+        if (!adminAuthConfig && hasExistingAppData()) {
+          // Perangkat lama yang masih memakai password bawaan versi sebelumnya
+          adminAuthConfig = { username: 'admin', passwordHash: LEGACY_DEFAULT_HASH, legacyDefault: true };
         }
       }
 
@@ -1281,10 +1506,18 @@
       }
 
       function isSessionAuthenticated() {
-        const expectedToken = adminAuthConfig.username + ':' + adminAuthConfig.passwordHash.slice(0, 16);
-        const localToken = localStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
-        const sessionToken = sessionStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
-        return localToken === expectedToken || sessionToken === expectedToken;
+        if (!adminAuthConfig || adminAuthConfig.legacyDefault) return false;
+        const raw = sessionStorage.getItem(STORAGE_KEYS.SESSION_TOKEN) || localStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
+        if (!raw) return false;
+        try {
+          const sess = JSON.parse(raw);
+          if (!sess || !/^[0-9a-f]{48}$/.test(sess.token || '')) return false;
+          if (sess.user !== adminAuthConfig.username) return false;
+          if (sess.exp && Date.now() > sess.exp) { clearSession(); return false; }
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
       function unlockMainApp() {
@@ -1293,17 +1526,36 @@
         appContainer.classList.remove('hidden');
         appContainer.classList.add('flex');
         setTimeout(resizeSignatureCanvas, 60);
+        resetInactivityTimer();
+      }
+
+      function showLoginForm() {
+        document.getElementById('adminLoginForm').classList.remove('hidden');
+        document.getElementById('adminSetupForm').classList.add('hidden');
+      }
+
+      function showSetupForm(mode) {
+        setupMode = mode;
+        const info = document.getElementById('setupInfoBox');
+        info.textContent = mode === 'legacy'
+          ? 'Password bawaan versi lama terdeteksi dan sudah tidak aman. Wajib membuat username & password baru sebelum melanjutkan.'
+          : 'Belum ada akun admin di perangkat ini. Buat username & password terlebih dahulu.';
+        document.getElementById('adminLoginForm').classList.add('hidden');
+        document.getElementById('adminSetupForm').classList.remove('hidden');
+        document.getElementById('loginErrorAlert').classList.add('hidden');
       }
 
       function lockMainApp(showNotice = true) {
-        localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
-        sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+        clearSession();
+        clearTimeout(inactivityTimer);
+        legacyLoginVerified = false;
         const appContainer = document.getElementById('protectedAppContainer');
         appContainer.classList.add('hidden');
         appContainer.classList.remove('flex');
         document.getElementById('loginGateScreen').classList.remove('hidden');
         document.getElementById('loginPasswordInput').value = '';
         document.getElementById('loginErrorAlert').classList.add('hidden');
+        if (adminAuthConfig) showLoginForm(); else showSetupForm('setup');
         if (showNotice) {
           showToast('Sesi admin dikunci. Silakan login kembali untuk mengakses aplikasi.', 'info');
         }
@@ -1436,7 +1688,8 @@
           info: 'fa-circle-info text-yellow-300'
         };
         toast.className = `pointer-events-auto p-3.5 rounded-xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1">${message}</span>`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1"></span>`;
+        toast.querySelector('span').textContent = message;
         container.appendChild(toast);
 
         requestAnimationFrame(() => {
@@ -1515,7 +1768,7 @@
 
         if (latestReceipt) {
           bannerDocEl.textContent = latestReceipt.docNumber;
-          bannerMetaEl.innerHTML = `Atas nama <strong class="text-white">${latestReceipt.tenantName}</strong> (${formatIndonesianDate(latestReceipt.date)}) &bull; Total tersimpan: <strong class="text-yellow-300">${receiptsList.length} nota</strong>`;
+          bannerMetaEl.innerHTML = `Atas nama <strong class="text-white">${escapeHtml(latestReceipt.tenantName)}</strong> (${escapeHtml(formatIndonesianDate(latestReceipt.date))}) &bull; Total tersimpan: <strong class="text-yellow-300">${receiptsList.length} nota</strong>`;
         } else {
           bannerDocEl.textContent = 'Belum ada nota tersimpan';
           bannerMetaEl.innerHTML = `Total tersimpan: <strong class="text-white">0 nota</strong> di perangkat ini`;
@@ -1575,7 +1828,7 @@
                 ` : ''}
               </div>
             </div>
-            <input type="text" data-id="${item.id}" data-field="desc" value="${item.desc.replace(/"/g, '&quot;')}" placeholder="Keterangan tagihan..." class="item-input w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:border-orange-500 outline-none" />
+            <input type="text" data-id="${item.id}" data-field="desc" value="${escapeHtml(item.desc)}" placeholder="Keterangan tagihan..." class="item-input w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:border-orange-500 outline-none" />
             <div class="grid grid-cols-12 gap-2 items-center">
               <div class="col-span-4">
                 <label class="block text-[10px] font-bold text-slate-500 uppercase">Qty / Bln</label>
@@ -1707,8 +1960,8 @@
           tr.className = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
           tr.innerHTML = `
             <td class="py-2.5 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-semibold text-slate-800">${item.desc || '-'}</td>
-            <td class="py-2.5 px-3 text-center font-mono text-slate-600">${item.qty}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(item.desc || '-')}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-slate-600">${Number(item.qty) || 0}</td>
             <td class="py-2.5 px-3 text-right font-mono text-slate-600">${formatRupiah(item.price)}</td>
             <td class="py-2.5 px-3 text-right font-mono font-bold text-ptcc-navy">${formatRupiah(sub)}</td>
           `;
@@ -2013,37 +2266,37 @@
 
           tr.innerHTML = `
             <td class="py-3.5 px-4">
-              <div class="font-mono font-extrabold text-ptcc-navy text-xs sm:text-sm">${r.docNumber || '-'}</div>
-              <div class="text-xs text-slate-500 mt-0.5">${formatIndonesianDate(r.date)}</div>
+              <div class="font-mono font-extrabold text-ptcc-navy text-xs sm:text-sm">${escapeHtml(r.docNumber || '-')}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(formatIndonesianDate(r.date))}</div>
             </td>
             <td class="py-3.5 px-4">
-              <div class="font-bold text-slate-800">${r.tenantName || '-'}</div>
-              <div class="text-xs text-orange-600 font-semibold">${r.roomNumber || 'Kamar -'}</div>
+              <div class="font-bold text-slate-800">${escapeHtml(r.tenantName || '-')}</div>
+              <div class="text-xs text-orange-600 font-semibold">${escapeHtml(r.roomNumber || 'Kamar -')}</div>
             </td>
             <td class="py-3.5 px-4 text-xs text-slate-600 font-medium">
-              ${r.period || '-'}
+              ${escapeHtml(r.period || '-')}
             </td>
             <td class="py-3.5 px-4 text-right">
               <div class="font-mono font-extrabold text-ptcc-navy">${formatRupiah(r.totalDibayar)}</div>
-              ${r.sisaTagihan > 0 ? `<div class="text-[11px] font-mono text-red-600 font-semibold">Sisa: ${formatRupiah(r.sisaTagihan)}</div>` : ''}
+              ${Number(r.sisaTagihan) > 0 ? `<div class="text-[11px] font-mono text-red-600 font-semibold">Sisa: ${formatRupiah(r.sisaTagihan)}</div>` : ''}
             </td>
             <td class="py-3.5 px-4 text-center">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${badgeClass}">
-                ${r.status || 'LUNAS'}
+                ${escapeHtml(r.status || 'LUNAS')}
               </span>
             </td>
             <td class="py-3.5 px-4">
               <div class="flex items-center justify-center gap-1.5">
-                <button data-action="view" data-id="${r.id}" title="Lihat & Cetak Ulang" class="hist-btn p-2 rounded-lg bg-blue-50 text-ptcc-navy hover:bg-ptcc-navy hover:text-white transition">
+                <button data-action="view" data-id="${escapeHtml(r.id)}" title="Lihat & Cetak Ulang" class="hist-btn p-2 rounded-lg bg-blue-50 text-ptcc-navy hover:bg-ptcc-navy hover:text-white transition">
                   <i class="fa-solid fa-eye text-xs"></i>
                 </button>
-                <button data-action="edit" data-id="${r.id}" title="Edit Data Nota" class="hist-btn p-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-600 hover:text-white transition">
+                <button data-action="edit" data-id="${escapeHtml(r.id)}" title="Edit Data Nota" class="hist-btn p-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-600 hover:text-white transition">
                   <i class="fa-solid fa-pen text-xs"></i>
                 </button>
-                <button data-action="duplicate" data-id="${r.id}" title="Duplikat Bulan Depan (Nomor Baru Otomatis)" class="hist-btn p-2 rounded-lg bg-yellow-100 text-amber-800 hover:bg-yellow-400 transition">
+                <button data-action="duplicate" data-id="${escapeHtml(r.id)}" title="Duplikat Bulan Depan (Nomor Baru Otomatis)" class="hist-btn p-2 rounded-lg bg-yellow-100 text-amber-800 hover:bg-yellow-400 transition">
                   <i class="fa-solid fa-copy text-xs"></i>
                 </button>
-                <button data-action="delete" data-id="${r.id}" title="Hapus Nota" class="hist-btn p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
+                <button data-action="delete" data-id="${escapeHtml(r.id)}" title="Hapus Nota" class="hist-btn p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
                   <i class="fa-solid fa-trash text-xs"></i>
                 </button>
               </div>
@@ -2114,7 +2367,8 @@
         document.getElementById('inputDiscount').value = record.discount || 0;
         document.getElementById('inputDpAmount').value = record.status === 'DP / SEBAGIAN' ? (record.totalDibayar || 0) : 0;
 
-        const statusRadio = document.querySelector(`input[name="paymentStatus"][value="${record.status || 'LUNAS'}"]`);
+        const safeStatus = VALID_STATUSES.includes(record.status) ? record.status : 'LUNAS';
+        const statusRadio = document.querySelector(`input[name="paymentStatus"][value="${safeStatus}"]`);
         if (statusRadio) statusRadio.checked = true;
 
         invoiceItems = (record.items && record.items.length > 0)
@@ -2279,8 +2533,8 @@
           exportedAt: new Date().toISOString(),
           receipts: receiptsList,
           settings: kostSettings,
-          signature: signatureDataUrl,
-          authConfig: adminAuthConfig
+          signature: signatureDataUrl
+          // Kredensial login sengaja TIDAK ikut di-backup
         };
 
         const jsonStr = JSON.stringify(backupPayload, null, 2);
@@ -2298,9 +2552,68 @@
         showToast(`File backup-nota-ptcc-${todayStr}.json berhasil diunduh!`, 'success');
       }
 
+      function cleanStr(v, max) {
+        return String(v == null ? '' : v).slice(0, max || 300);
+      }
+
+      function cleanNum(v) {
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+
+      function sanitizeReceipt(r) {
+        if (!r || typeof r !== 'object') return null;
+        const items = Array.isArray(r.items) ? r.items.slice(0, 100).map(i => ({
+          desc: cleanStr(i && i.desc, 300),
+          qty: Math.max(1, Math.floor(cleanNum(i && i.qty)) || 1),
+          price: cleanNum(i && i.price)
+        })) : [];
+        return {
+          id: cleanStr(r.id || generateId(), 100),
+          docNumber: cleanStr(r.docNumber, 100),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+          method: cleanStr(r.method, 50),
+          status: VALID_STATUSES.includes(r.status) ? r.status : 'LUNAS',
+          tenantName: cleanStr(r.tenantName, 150),
+          roomNumber: cleanStr(r.roomNumber, 100),
+          tenantPhone: cleanStr(r.tenantPhone, 30),
+          period: cleanStr(r.period, 150),
+          items,
+          subtotal: cleanNum(r.subtotal),
+          discount: cleanNum(r.discount),
+          totalTagihan: cleanNum(r.totalTagihan),
+          totalDibayar: cleanNum(r.totalDibayar),
+          sisaTagihan: cleanNum(r.sisaTagihan),
+          notes: cleanStr(r.notes, 500),
+          signatureDataUrl: isSafeImageDataUrl(r.signatureDataUrl) ? r.signatureDataUrl : '',
+          showStamp: r.showStamp !== false,
+          createdAt: cleanNum(r.createdAt) || Date.now(),
+          updatedAt: cleanNum(r.updatedAt) || Date.now()
+        };
+      }
+
+      function sanitizeSettings(st) {
+        const out = {};
+        ['kostName', 'tagline', 'address', 'city', 'phone', 'docPrefix', 'managerName', 'bankInfo'].forEach(k => {
+          if (st[k] != null) out[k] = cleanStr(st[k], 300);
+        });
+        out.customLogo = isSafeImageDataUrl(st.customLogo) ? st.customLogo : null;
+        return out;
+      }
+
       function handleRestoreBackupFile(event) {
         const file = event.target.files[0];
         if (!file) return;
+        if (!isSessionAuthenticated()) {
+          showToast('Login terlebih dahulu sebelum memulihkan data.', 'error');
+          event.target.value = '';
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          showToast('File backup terlalu besar (maks. 20 MB).', 'error');
+          event.target.value = '';
+          return;
+        }
 
         const reader = new FileReader();
         reader.onload = async (e) => {
@@ -2311,6 +2624,8 @@
               event.target.value = '';
               return;
             }
+
+            const cleanReceipts = parsed.receipts.map(sanitizeReceipt).filter(Boolean);
 
             const choice = await showConfirm(
               'Pulihkan Data dari Backup',
@@ -2325,11 +2640,11 @@
 
             if (choice === 'alt') {
               // Overwrite all
-              receiptsList = parsed.receipts;
+              receiptsList = cleanReceipts;
             } else {
               // Merge without duplicating IDs
               const existingIds = new Set(receiptsList.map(r => r.id));
-              parsed.receipts.forEach(r => {
+              cleanReceipts.forEach(r => {
                 if (!existingIds.has(r.id)) {
                   receiptsList.push(r);
                 }
@@ -2337,28 +2652,24 @@
             }
 
             if (parsed.settings && typeof parsed.settings === 'object') {
-              kostSettings = { ...kostSettings, ...parsed.settings };
+              kostSettings = { ...kostSettings, ...sanitizeSettings(parsed.settings) };
               persistSettings();
               applySettingsToUI();
             }
 
-            if (parsed.signature) {
+            if (isSafeImageDataUrl(parsed.signature)) {
               signatureDataUrl = parsed.signature;
               persistSignature();
               updateSignaturePreview();
               resizeSignatureCanvas();
             }
 
-            if (parsed.authConfig && parsed.authConfig.username && parsed.authConfig.passwordHash) {
-              adminAuthConfig = parsed.authConfig;
-              persistAuthConfig();
-              loadAuthConfig();
-            }
+            // Kredensial dari file backup sengaja diabaikan (mencegah pengambilalihan akun)
 
             persistReceipts();
             updateSequenceBannersAndAutoNumber();
             renderHistoryTable();
-            showToast(`Berhasil memulihkan ${parsed.receipts.length} data nota!`, 'success');
+            showToast(`Berhasil memulihkan ${cleanReceipts.length} data nota!`, 'success');
           } catch (err) {
             showToast('Gagal membaca file backup JSON: ' + err.message, 'error');
           } finally {
@@ -2370,29 +2681,22 @@
 
       function downloadStandaloneIndexHtml() {
         try {
-          // Clone document and reset runtime visibility states so downloaded HTML starts cleanly on Login Screen
-          const docClone = document.documentElement.cloneNode(true);
-          const loginGate = docClone.querySelector('#loginGateScreen');
-          const appShell = docClone.querySelector('#protectedAppContainer');
-          const toastCont = docClone.querySelector('#toastContainer');
-          if (loginGate) loginGate.classList.remove('hidden');
-          if (appShell) {
-            appShell.classList.add('hidden');
-            appShell.classList.remove('flex');
+          if (!isValidV2Config(adminAuthConfig)) {
+            showToast('Ganti password admin terlebih dahulu di menu Keamanan sebelum mengunduh index.html.', 'warning');
+            return;
           }
-          if (toastCont) toastCont.innerHTML = '';
-
-          let fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
-
-          // Embed current admin username & password hash into the downloaded HTML source for GitHub Pages
-          const safeUser = adminAuthConfig.username.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-          const safeHash = adminAuthConfig.passwordHash.replace(/[^a-fA-F0-9_]/g, '');
-          const isCustomFlag = adminAuthConfig.isCustom ? 'true' : 'false';
-
-          fullHtml = fullHtml.replace(
-            /const EMBEDDED_DEFAULT_AUTH = \{[\s\S]*?\};/,
-            `const EMBEDDED_DEFAULT_AUTH = {\n        username: '${safeUser}',\n        passwordHash: '${safeHash}',\n        isCustom: ${isCustomFlag}\n      };`
-          );
+          // Hanya kode asli aplikasi (tanpa riwayat nota, nama/nomor HP penghuni, atau tanda tangan)
+          const embed = {
+            v: 2,
+            username: adminAuthConfig.username,
+            salt: adminAuthConfig.salt,
+            iter: adminAuthConfig.iter,
+            hash: adminAuthConfig.hash
+          };
+          const embedJson = JSON.stringify(embed).replace(/</g, '\\u003c');
+          const marker = /const EMBEDDED_DEFAULT_AUTH = .*?; \/\/ @@EMBEDDED_AUTH@@/;
+          if (!marker.test(PRISTINE_HTML)) throw new Error('Penanda kunci login tidak ditemukan.');
+          const fullHtml = PRISTINE_HTML.replace(marker, () => `const EMBEDDED_DEFAULT_AUTH = ${embedJson}; // @@EMBEDDED_AUTH@@`);
 
           const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
@@ -2403,7 +2707,7 @@
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast('File index.html (lengkap dengan kunci login admin) berhasil diunduh!', 'success');
+          showToast('index.html berhasil diunduh (berisi hash login, tanpa data penghuni).', 'success');
         } catch (err) {
           showToast('Gagal mengunduh file index.html: ' + err.message, 'error');
         }
@@ -2411,7 +2715,7 @@
 
       // ==================== 11. SETTINGS UI & NAVIGATION ====================
       function applySettingsToUI() {
-        document.getElementById('setAdminUsername').value = adminAuthConfig.username || 'admin';
+        document.getElementById('setAdminUsername').value = (adminAuthConfig && adminAuthConfig.username) || '';
         document.getElementById('setKostName').value = kostSettings.kostName || 'KOST PUTRI PTCC';
         document.getElementById('setTagline').value = kostSettings.tagline || '';
         document.getElementById('setAddress').value = kostSettings.address || '';
@@ -2425,11 +2729,15 @@
         const receiptLogoContainer = document.getElementById('receiptLogoContainer');
         const loginLogoContainer = document.getElementById('loginLogoContainer');
 
+        if (kostSettings.customLogo && !isSafeImageDataUrl(kostSettings.customLogo)) {
+          kostSettings.customLogo = null;
+        }
         if (kostSettings.customLogo) {
-          headerLogoBox.innerHTML = `<img src="${kostSettings.customLogo}" alt="Logo Kost" class="h-11 w-auto object-contain" />`;
-          receiptLogoContainer.innerHTML = `<img src="${kostSettings.customLogo}" alt="Logo Kost" class="h-20 w-auto object-contain" />`;
+          const safeLogo = escapeHtml(kostSettings.customLogo);
+          headerLogoBox.innerHTML = `<img src="${safeLogo}" alt="Logo Kost" class="h-11 w-auto object-contain" />`;
+          receiptLogoContainer.innerHTML = `<img src="${safeLogo}" alt="Logo Kost" class="h-20 w-auto object-contain" />`;
           if (loginLogoContainer) {
-            loginLogoContainer.innerHTML = `<img src="${kostSettings.customLogo}" alt="Logo Kost" class="h-16 w-auto object-contain" />`;
+            loginLogoContainer.innerHTML = `<img src="${safeLogo}" alt="Logo Kost" class="h-16 w-auto object-contain" />`;
           }
         } else {
           headerLogoBox.innerHTML = OFFICIAL_LOGO_SVG_HEADER;
@@ -2567,8 +2875,17 @@
       document.getElementById('customLogoInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
+        if (!/^image\/(png|jpeg|gif|webp|svg\+xml)$/.test(file.type) || file.size > 2 * 1024 * 1024) {
+          showToast('Logo harus berupa gambar PNG/JPG/GIF/WEBP/SVG maksimal 2 MB.', 'error');
+          e.target.value = '';
+          return;
+        }
         const reader = new FileReader();
         reader.onload = (ev) => {
+          if (!isSafeImageDataUrl(ev.target.result)) {
+            showToast('Format logo tidak valid.', 'error');
+            return;
+          }
           pendingCustomLogoDataUrl = ev.target.result;
           showToast('Logo baru dipilih. Klik "Simpan Profil Kost" untuk menerapkan.', 'info');
         };
@@ -2631,17 +2948,28 @@
         card.classList.add('animate-shake');
       }
 
-      function startLoginLockoutCountdown() {
+      function readLoginLock() {
+        try {
+          const v = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGIN_LOCK) || 'null');
+          if (v && typeof v === 'object') return { count: v.count || 0, until: v.until || 0, level: v.level || 0 };
+        } catch (e) {}
+        return { count: 0, until: 0, level: 0 };
+      }
+
+      function writeLoginLock(v) {
+        localStorage.setItem(STORAGE_KEYS.LOGIN_LOCK, JSON.stringify(v));
+      }
+
+      function startLoginLockoutCountdown(until) {
         const submitBtn = document.getElementById('loginSubmitBtn');
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
 
         if (lockoutTimerInterval) clearInterval(lockoutTimerInterval);
-        lockoutTimerInterval = setInterval(() => {
-          const remainingSec = Math.ceil((lockoutUntilTimestamp - Date.now()) / 1000);
+        const tick = () => {
+          const remainingSec = Math.ceil((until - Date.now()) / 1000);
           if (remainingSec <= 0) {
             clearInterval(lockoutTimerInterval);
-            failedLoginAttempts = 0;
             submitBtn.disabled = false;
             submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
             document.getElementById('loginErrorAlert').classList.add('hidden');
@@ -2649,68 +2977,150 @@
             document.getElementById('loginErrorAlert').classList.remove('hidden');
             document.getElementById('loginErrorText').textContent = `Terlalu banyak percobaan gagal. Silakan tunggu ${remainingSec} detik lagi.`;
           }
-        }, 500);
+        };
+        tick();
+        lockoutTimerInterval = setInterval(tick, 500);
+      }
+
+      function checkLoginLock() {
+        const lock = readLoginLock();
+        if (lock.until && Date.now() < lock.until) {
+          startLoginLockoutCountdown(lock.until);
+          return true;
+        }
+        return false;
+      }
+
+      function registerFailedLogin() {
+        const lock = readLoginLock();
+        lock.count += 1;
+        if (lock.count >= 5) {
+          // Kunci bertingkat: 30 dtk, 1 mnt, 2 mnt, ... maks. 15 menit
+          const durationMs = Math.min(30000 * Math.pow(2, lock.level), 15 * 60 * 1000);
+          lock.until = Date.now() + durationMs;
+          lock.level += 1;
+          lock.count = 0;
+          writeLoginLock(lock);
+          triggerLoginShake('Terlalu banyak percobaan gagal (5x).');
+          startLoginLockoutCountdown(lock.until);
+        } else {
+          writeLoginLock(lock);
+          triggerLoginShake(`Username atau password salah! (Percobaan ${lock.count}/5)`);
+        }
       }
 
       document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (Date.now() < lockoutUntilTimestamp) return;
+        if (checkLoginLock()) return;
+        if (!adminAuthConfig) { showSetupForm('setup'); return; }
 
         const usernameInput = document.getElementById('loginUsernameInput').value.trim();
         const passwordInput = document.getElementById('loginPasswordInput').value;
         const rememberMe = document.getElementById('rememberLoginCheckbox').checked;
+        const submitBtn = document.getElementById('loginSubmitBtn');
 
-        const inputHash = await sha256Hex(passwordInput);
-        // Verify against active config OR fallback hash if browser was opened on non-HTTPS file://
-        const defaultPlainMatch = (!adminAuthConfig.isCustom && usernameInput.toLowerCase() === 'admin' && passwordInput === 'ptcc2026');
-        const hashMatch = (usernameInput.toLowerCase() === adminAuthConfig.username.toLowerCase() && inputHash === adminAuthConfig.passwordHash);
-
-        if (hashMatch || defaultPlainMatch) {
-          failedLoginAttempts = 0;
-          document.getElementById('loginErrorAlert').classList.add('hidden');
-          const sessionToken = adminAuthConfig.username + ':' + adminAuthConfig.passwordHash.slice(0, 16);
-          if (rememberMe) {
-            localStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, sessionToken);
-            sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
-          } else {
-            sessionStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, sessionToken);
-            localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
-          }
-          unlockMainApp();
-          showToast(`Selamat datang kembali, ${adminAuthConfig.username}!`, 'success');
-        } else {
-          failedLoginAttempts++;
-          if (failedLoginAttempts >= 5) {
-            lockoutUntilTimestamp = Date.now() + 15000;
-            triggerLoginShake('Terlalu banyak percobaan gagal (5x). Tunggu 15 detik.');
-            startLoginLockoutCountdown();
-          } else {
-            triggerLoginShake(`Username atau password salah! (Percobaan ${failedLoginAttempts}/5)`);
-          }
+        submitBtn.disabled = true;
+        let ok = false;
+        try {
+          ok = await verifyCredentials(adminAuthConfig, usernameInput, passwordInput);
+        } finally {
+          submitBtn.disabled = false;
         }
+
+        if (!ok) {
+          registerFailedLogin();
+          return;
+        }
+
+        localStorage.removeItem(STORAGE_KEYS.LOGIN_LOCK);
+        document.getElementById('loginErrorAlert').classList.add('hidden');
+        document.getElementById('loginPasswordInput').value = '';
+
+        if (adminAuthConfig.legacyDefault) {
+          // Password bawaan lama: wajib buat password baru dulu
+          legacyLoginVerified = true;
+          showSetupForm('legacy');
+          return;
+        }
+
+        if (!isValidV2Config(adminAuthConfig)) {
+          // Upgrade otomatis hash lama (SHA-256 tanpa salt) ke PBKDF2 ber-salt
+          adminAuthConfig = await createAuthConfig(adminAuthConfig.username, passwordInput);
+          persistAuthConfig();
+        }
+
+        createSession(rememberMe);
+        unlockMainApp();
+        showToast(`Selamat datang kembali, ${adminAuthConfig.username}!`, 'success');
+      });
+
+      document.getElementById('adminSetupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const allowed = (setupMode === 'setup' && !adminAuthConfig) || (setupMode === 'legacy' && legacyLoginVerified);
+        if (!allowed) {
+          showLoginForm();
+          return;
+        }
+
+        const username = document.getElementById('setupUsernameInput').value.trim();
+        const password = document.getElementById('setupPasswordInput').value;
+        const confirm = document.getElementById('setupConfirmInput').value;
+
+        if (username.length < 3) {
+          triggerLoginShake('Username minimal 3 karakter.');
+          return;
+        }
+        if (password.length < MIN_PASSWORD_LENGTH) {
+          triggerLoginShake(`Password minimal ${MIN_PASSWORD_LENGTH} karakter.`);
+          return;
+        }
+        if (password !== confirm) {
+          triggerLoginShake('Konfirmasi password tidak cocok.');
+          return;
+        }
+        if ((await sha256Hex(password)) === LEGACY_DEFAULT_HASH) {
+          triggerLoginShake('Jangan memakai password bawaan lama. Buat password lain.');
+          return;
+        }
+
+        const btn = document.getElementById('setupSubmitBtn');
+        btn.disabled = true;
+        try {
+          adminAuthConfig = await createAuthConfig(username, password);
+          persistAuthConfig();
+        } finally {
+          btn.disabled = false;
+        }
+        legacyLoginVerified = false;
+        document.getElementById('setupPasswordInput').value = '';
+        document.getElementById('setupConfirmInput').value = '';
+        applySettingsToUI();
+        createSession(false);
+        unlockMainApp();
+        showToast('Akun admin berhasil dibuat. Simpan password Anda baik-baik!', 'success');
       });
 
       document.getElementById('logoutAppBtn').addEventListener('click', () => {
         lockMainApp(true);
       });
 
-      document.getElementById('loginRestoreBackupInput').addEventListener('change', (e) => {
-        handleRestoreBackupFile(e);
-      });
-
       document.getElementById('changeCredentialsForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!isSessionAuthenticated()) {
+          lockMainApp(true);
+          return;
+        }
         const newUsername = document.getElementById('setAdminUsername').value.trim();
         const oldPassword = document.getElementById('setOldPassword').value;
         const newPassword = document.getElementById('setNewPassword').value;
         const confirmNewPassword = document.getElementById('setConfirmNewPassword').value;
 
-        if (!newUsername) {
-          showToast('Username admin tidak boleh kosong!', 'warning');
+        if (newUsername.length < 3) {
+          showToast('Username admin minimal 3 karakter!', 'warning');
           return;
         }
-        if (newPassword.length < 4) {
-          showToast('Password baru minimal 4 karakter!', 'warning');
+        if (newPassword.length < MIN_PASSWORD_LENGTH) {
+          showToast(`Password baru minimal ${MIN_PASSWORD_LENGTH} karakter!`, 'warning');
           return;
         }
         if (newPassword !== confirmNewPassword) {
@@ -2718,35 +3128,22 @@
           return;
         }
 
-        const oldHash = await sha256Hex(oldPassword);
-        const defaultPlainOk = (!adminAuthConfig.isCustom && oldPassword === 'ptcc2026');
-        if (oldHash !== adminAuthConfig.passwordHash && !defaultPlainOk) {
+        const oldOk = await verifyCredentials(adminAuthConfig, adminAuthConfig.username, oldPassword);
+        if (!oldOk) {
           showToast('Password lama tidak sesuai! Perubahan ditolak.', 'error');
           return;
         }
 
-        const newHash = await sha256Hex(newPassword);
-        adminAuthConfig = {
-          username: newUsername,
-          passwordHash: newHash,
-          isCustom: true
-        };
+        const remembered = !!localStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
+        adminAuthConfig = await createAuthConfig(newUsername, newPassword);
         persistAuthConfig();
-        loadAuthConfig();
-
-        // Refresh active session token with new credentials
-        const newSessionToken = adminAuthConfig.username + ':' + adminAuthConfig.passwordHash.slice(0, 16);
-        if (localStorage.getItem(STORAGE_KEYS.SESSION_TOKEN)) {
-          localStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, newSessionToken);
-        } else {
-          sessionStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, newSessionToken);
-        }
+        createSession(remembered);
 
         document.getElementById('setOldPassword').value = '';
         document.getElementById('setNewPassword').value = '';
         document.getElementById('setConfirmNewPassword').value = '';
 
-        showToast('Username & password admin diperbarui! Jangan lupa unduh ulang index.html jika akan di-upload ke GitHub.', 'success');
+        showToast('Username & password admin diperbarui! Unduh ulang index.html jika akan di-upload ke GitHub.', 'success');
       });
 
       // ==================== 12. INITIAL BOOTSTRAP ====================
@@ -2773,7 +3170,7 @@
           unlockMainApp();
         } else {
           lockMainApp(false);
-          document.getElementById('loginUsernameInput').value = adminAuthConfig.username || 'admin';
+          checkLoginLock();
         }
       });
 
